@@ -151,6 +151,7 @@
     <div style="text-align:right;">
       <div style="font-size:13px; color:#999;" id="days-left">73 days left</div>
       <div style="font-size:11px; color:#666;">until school starts</div>
+      <button onclick="setKey()" aria-label="API key settings" style="margin-top:6px;background:none;border:1px solid rgba(255,255,255,0.15);color:#999;border-radius:6px;padding:3px 8px;font-size:12px;">⚙︎ API key</button>
     </div>
   </div>
   <div class="scroll">
@@ -306,7 +307,15 @@
 
 </div>
 <script>
-const API_KEY = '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';
+// API key is entered by the user and stored only in this browser (never in the code).
+function getKey() { try { return localStorage.getItem('anthropic_key') || ''; } catch(e) { return ''; } }
+function setKey() {
+  const cur = getKey();
+  const k = prompt(cur ? 'Anthropic API key is set. Paste a new one, or leave blank to remove it:' : 'Paste your Anthropic API key (stored only on this device):', '');
+  if (k === null) return;
+  try { k.trim() ? localStorage.setItem('anthropic_key', k.trim()) : localStorage.removeItem('anthropic_key'); } catch(e) {}
+  alert(getKey() ? 'Key saved on this device.' : 'Key removed.');
+}
 const START_DATE = new Date('2026-06-15');
 const END_DATE = new Date('2026-08-25');
 
@@ -544,10 +553,11 @@ Today: ${prog.name}
 ${histText}
 
 In 2-3 short punchy sentences: tell him exactly what weights to hit on his key lifts today (⭐ exercises). Be specific with numbers. If he's been progressing well, push him harder. If it's his first session, give him clear starting targets. End with one sentence on whether he's on pace for his 14-week goals.`;
+  if(!getKey()){ el.className='ai-text'; el.textContent='Add your API key (⚙︎ on the home screen) to get AI targets. Meanwhile: add 5 lbs to every key lift from last session.'; return; }
   try {
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method:'POST',
-      headers:{'Content-Type':'application/json','x-api-key':API_KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      headers:{'Content-Type':'application/json','x-api-key':getKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
       body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:200,messages:[{role:'user',content:prompt}]})
     });
     const data = await res.json();
@@ -609,10 +619,11 @@ Key lifts today:
 ${summary}
 
 2 sentences max. Brutal honest feedback. Tell him exactly what to beat next session. Be a demanding coach, not a cheerleader.`;
+  if(!getKey()){ feedbackEl.textContent='Session saved. Add your API key (⚙︎ on the home screen) for AI feedback.'; return; }
   try {
     const res = await fetch('https://api.anthropic.com/v1/messages', {
       method:'POST',
-      headers:{'Content-Type':'application/json','x-api-key':API_KEY,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+      headers:{'Content-Type':'application/json','x-api-key':getKey(),'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
       body:JSON.stringify({model:'claude-sonnet-4-6',max_tokens:150,messages:[{role:'user',content:prompt}]})
     });
     const data = await res.json();
